@@ -8,7 +8,7 @@ This document tracks current standing, completed modules, active sessions, and u
 - **Total Roadmap Topics:** 225
 - **Already Learned / Marked Done:** 163 / 225 (~72%)
 - **Active Wave:** Wave 3 — Ship and Operate
-- **Primary Project:** [`chat_app`](file:///c:/Users/DELL/Desktop/Programs/Python/chat_app) (FastAPI + LangChain + ChromaDB + Gemini + Langfuse)
+- **Primary Project:** [`enterprise_ai_screener`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener) (FastAPI + LangChain + LangGraph + ChromaDB + BM25 + Gemini + Langfuse)
 
 ---
 
@@ -34,16 +34,11 @@ This document tracks current standing, completed modules, active sessions, and u
 ---
 
 ### Wave 3: Ship and Operate (Must) — *IN PROGRESS*
-- [ ] **3.1: Python & FastAPI hygiene** *(Structured logging, pytest testing suite, APIRouter modularization)*
+- [ ] **3.1: Python & FastAPI hygiene** *(Structured logging, config, exceptions, pytest baseline done; APIRouter modularization pending)*
 - [ ] **3.2: Docker containerization** *(Multi-stage Dockerfile for FastAPI, compose networking, volume mounts)*
 - [ ] **3.3: AWS Essentials** *(IAM least-privilege roles, Parameter Store/Secrets Manager, CloudWatch)*
 - [ ] **3.4: CI/CD Pipelines** *(GitHub Actions automated test & Docker build/push)*
-- [ ] **3.5: Capstone Deployment** *(Resume RAG + Agent deployed on AWS EC2 with Langfuse monitoring)*
-- [ ] **3.1: Python & FastAPI hygiene** *(Structured logging, pytest testing suite, APIRouter modularization)*
-- [ ] **3.2: Docker containerization** *(Multi-stage Dockerfile for FastAPI, compose networking, volume mounts)*
-- [ ] **3.3: AWS Essentials** *(IAM least-privilege roles, Parameter Store/Secrets Manager, CloudWatch)*
-- [ ] **3.4: CI/CD Pipelines** *(GitHub Actions automated test & Docker build/push)*
-- [ ] **3.5: Capstone Deployment** *(Resume RAG + Agent deployed on AWS EC2 with Langfuse monitoring)*
+- [ ] **3.5: Capstone Deployment** *(Enterprise AI Screener deployed with Langfuse monitoring)*
 
 ---
 
@@ -59,12 +54,12 @@ This document tracks current standing, completed modules, active sessions, and u
 
 ---
 
-## 📝 Codebase Mapping (`chat_app/src`)
-| Topic | Relevant File(s) in Repo | Current Implementation |
-| :--- | :--- | :--- |
-| **Prompt Template & Roles** | [`src/prompts.py`](file:///c:/Users/DELL/Desktop/Programs/Python/chat_app/src/prompts.py) | ChatPromptTemplate with System/User roles and `{context}` / `{question}` variables |
-| **Structured Output / Constraints** | [`src/models.py`](file:///c:/Users/DELL/Desktop/Programs/Python/chat_app/src/models.py), [`src/llm_config.py`](file:///c:/Users/DELL/Desktop/Programs/Python/chat_app/src/llm_config.py) | Pydantic `ResumeStructure` + `with_structured_output` |
-| **RAG Pipeline & Execution** | [`src/rag_chain.py`](file:///c:/Users/DELL/Desktop/Programs/Python/chat_app/src/rag_chain.py) | LangChain LCEL pipeline (`retriever | prompt | structured_llm`) |
-| **Vector Store & Ingestion** | [`src/chroma_config.py`](file:///c:/Users/DELL/Desktop/Programs/Python/chat_app/src/chroma_config.py) | PyPDFLoader + RecursiveCharacterTextSplitter + Chroma vector store |
-| **FastAPI & Langfuse Tracing** | [`src/main.py`](file:///c:/Users/DELL/Desktop/Programs/Python/chat_app/src/main.py) | `/upload`, `/ask`, `/ask-stream` with Langfuse callback handler and tags |
+## 📝 Codebase Mapping (`enterprise_ai_screener`)
+| Phase / Module | Doc | Relevant File(s) in Repo | Status |
+| :--- | :--- | :--- | :---: |
+| **1. Core Foundation & Config** | [`docs/01_CORE_AND_CONFIG.md`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/docs/01_CORE_AND_CONFIG.md) | [`app/core/config.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/core/config.py), [`app/core/logger.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/core/logger.py), [`app/core/exceptions.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/core/exceptions.py), [`.env.example`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/.env.example) | **Completed** |
+| **2. Ingestion & Hybrid RAG** | [`docs/02_INGESTION_AND_HYBRID_RAG.md`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/docs/02_INGESTION_AND_HYBRID_RAG.md) | [`app/models/job_spec.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/models/job_spec.py), [`app/models/candidate.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/models/candidate.py) (`app/services/rag/*` planned) | **Schemas Done** |
+| **3. LangGraph Screening Agent** | [`docs/03_LANGGRAPH_SCREENING_AGENT.md`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/docs/03_LANGGRAPH_SCREENING_AGENT.md) | `app/models/agent_state.py`, `app/services/agent/*` (planned) | **Planned** |
+| **4. API & Observability** | [`docs/04_API_AND_OBSERVABILITY.md`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/docs/04_API_AND_OBSERVABILITY.md) | [`app/main.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/main.py) (`app/routers/*`, `app/core/resilience.py` planned) | **Baseline Done** |
+| **5. Testing & Deployment** | [`docs/05_TESTING_AND_DEPLOYMENT.md`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/docs/05_TESTING_AND_DEPLOYMENT.md) | [`tests/test_health.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/tests/test_health.py) (`Dockerfile`, `docker-compose.yml`, CI planned) | **Baseline Done** |
 

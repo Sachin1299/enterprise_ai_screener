@@ -1,0 +1,64 @@
+# 🌐 Module 4: API Routing, Middleware & Observability
+
+## 1. Overview & Responsibility
+This module exposes the application capabilities to clients and manages runtime observability:
+1. **FastAPI Application:** RESTful endpoints with OpenAPI/Swagger documentation.
+2. **Modular Routers:** Clean separation between Candidate Ingestion, Screening Evaluation, and Recruiter Actions.
+3. **Observability & Tracing:** Deep integration with **Langfuse** to track LLM token counts, latency, monetary cost, and RAG Triad scores (Faithfulness & Answer Relevancy).
+4. **Resilience Middleware:** Exponential backoff with full jitter (via `tenacity`) for handling upstream LLM API rate limits (HTTP 429).
+
+---
+
+## 2. Architecture & Data Flow
+
+```mermaid
+flowchart LR
+    Client[HTTP Client / Recruiter Portal] --> FastAPI["FastAPI Application (app/main.py)"]
+    
+    subgraph MiddlewareLayer ["Middleware & Guards"]
+        FastAPI --> CORS[CORS Middleware]
+        FastAPI --> RetryGuard["Retry with Exponential Backoff + Full Jitter"]
+        FastAPI --> Handlers[Global Exception Handlers]
+    end
+    
+    subgraph Routers ["Modular APIRouters"]
+        RetryGuard --> R1["/candidates (Upload & Ingestion)"]
+        RetryGuard --> R2["/screening (Trigger AI Evaluation)"]
+        RetryGuard --> R3["/actions (HITL Approvals & Resumes)"]
+    end
+    
+    subgraph Observability ["Langfuse Tracing"]
+        R1 & R2 & R3 -.-> LangfuseHandler["Langfuse Callback Handler"]
+        LangfuseHandler --> CloudDashboard["Langfuse Tracing Dashboard (Latency, Tokens, Cost, Evals)"]
+    end
+```
+
+---
+
+## 3. Files & Current Implementation Status
+
+| File | Status | Description |
+| :--- | :---: | :--- |
+| [`app/main.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/main.py) | **COMPLETED** | Application factory `create_app()`, `lifespan` manager, CORS middleware, `/` and `/health` endpoints. |
+| `app/routers/candidates.py` | **PLANNED** (Phase 4) | Resume PDF upload, validation, and storage. |
+| `app/routers/screening.py` | **PLANNED** (Phase 4) | Job description submission and triggering screening evaluations. |
+| `app/routers/actions.py` | **PLANNED** (Phase 4) | Recruiter decision endpoints (`/approve`, `/reject`) to resume LangGraph HITL checkpoints. |
+| `app/core/resilience.py` | **PLANNED** (Phase 4) | Retry decorators using `tenacity` configured with exponential backoff and randomized full jitter. |
+
+---
+
+## 4. Current Standing & Working Notes
+* **Current State:** Core application factory, lifespan management, directory verification, exception integration, and system endpoints (`/`, `/health`) are active.
+* **Next Steps (Phase 4):**
+  * Modularize endpoints into `app/routers/`.
+  * Wire Langfuse callback handlers for automated session and trace tracking.
+  * Apply resilience decorators to all external Gemini API calls.
+
+---
+
+## 5. Senior Interview Defense
+* **What is Exponential Backoff with Full Jitter and why is it needed?**
+  * Under heavy concurrent load or rate limit spikes (HTTP 429), fixed retry delays cause requests to retry at the exact same time ("thundering herd problem"). Full jitter randomizes the sleep interval: $t = \text{random}(0, \min(M, B \cdot 2^i))$, spreading traffic evenly and smoothing out traffic spikes.
+* **How do you monitor production GenAI pipelines?**
+  * We use Langfuse to trace every request: from raw user input, retrieval latency, token consumption, prompt versions, to output evaluations (RAG Triad scores for Faithfulness and Groundedness).
+
