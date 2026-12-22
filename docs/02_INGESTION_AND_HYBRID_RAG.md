@@ -44,20 +44,18 @@ flowchart TD
 | :--- | :---: | :--- |
 | [`app/models/job_spec.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/models/job_spec.py) | **COMPLETED** | `JobSpecification`, `RubricWeights` (with sum=1.0 validator), `StrictnessLevel`, and `JobIngestRequest`. |
 | [`app/models/candidate.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/models/candidate.py) | **COMPLETED** | `PageCitation`, `SkillMatch`, `CandidateMetadata`, and `ScreeningResult`. |
-| `app/services/rag/ingestion.py` | **PLANNED** (Phase 2) | PDF loader extracting text with page metadata and persistent storage. |
-| `app/services/rag/retrievers.py` | **PLANNED** (Phase 2) | ChromaDB dense retriever + BM25 sparse indexer. |
-| `app/services/rag/hybrid.py` | **PLANNED** (Phase 2) | Reciprocal Rank Fusion (RRF) algorithm: $RRF\_Score(d) = \sum \frac{1}{k + r(d)}$. |
-| `app/services/rag/reranker.py` | **PLANNED** (Phase 2) | Cross-encoder reranking pass to eliminate context bloat before LLM reasoning. |
+| [`app/services/rag/ingestion.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/services/rag/ingestion.py) | **COMPLETED** | Page-aware PyPDF extraction (`1-indexed`), overlapping chunking with `candidate_id` + `page_number` metadata, Gemini embeddings, and ChromaDB `upsert()`. |
+| [`app/services/rag/retrievers.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/services/rag/retrievers.py) | **COMPLETED** | `RetrievedChunk` shared model, `tokenize()`, `dense_search()` (ChromaDB cosine similarity filtered by `candidate_id`), and `sparse_bm25_search()` (in-memory `BM25Okapi` reusing ChromaDB raw texts). |
+| [`app/services/rag/hybrid.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/services/rag/hybrid.py) | **COMPLETED** | Pure-Python `reciprocal_rank_fusion()` ($k=60$) and `hybrid_search()` orchestrating Dense + BM25 retrievers for a single `candidate_id`. |
+| [`app/services/rag/reranker.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/services/rag/reranker.py) | **COMPLETED** | Cloud API listwise reranker (`rerank_chunks()`) using Gemini structured output, XML prompt-injection delimiters, short-circuit bypass, and graceful fallback to RRF order. |
 
 ---
 
 ## 4. Current Standing & Working Notes
-* **Current State:** Data models and validation schemas completed and tested in `test_health.py`.
-* **Next Steps (Phase 2):**
-  * Build the PyPDF extraction service ensuring strict page chunking.
-  * Integrate ChromaDB and BM25 indexers.
-  * Implement RRF rank fusion formula ($k=60$).
-  * Implement Cross-Encoder reranker to narrow top 15 results down to top 3-4 passages.
+* **Current State:** **Phase 2 (Ingestion & Hybrid RAG) is 100% complete** (`ingestion.py`, `retrievers.py`, `hybrid.py`, `reranker.py`).
+* **Next Steps (Phase 3):**
+  * Build structured LLM evaluator + deterministic Python scorer.
+  * Wire the LangGraph screening workflow.
 
 ---
 
