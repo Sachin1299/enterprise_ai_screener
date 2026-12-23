@@ -1,0 +1,4 @@
+"""
+Modular FastAPI APIRouters.
+"""
+

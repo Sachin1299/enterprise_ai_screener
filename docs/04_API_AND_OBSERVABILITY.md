@@ -40,19 +40,19 @@ flowchart LR
 | File | Status | Description |
 | :--- | :---: | :--- |
 | [`app/main.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/main.py) | **COMPLETED** | Application factory `create_app()`, `lifespan` manager, CORS middleware, `/` and `/health` endpoints. |
+| [`app/core/observability.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/core/observability.py) | **COMPLETED** | Graceful Langfuse v5 `CallbackHandler` factory (`get_langfuse_callbacks()`) + `flush_langfuse()` helper. Returns `[]` cleanly when keys aren't set. |
 | `app/routers/candidates.py` | **PLANNED** (Phase 4) | Resume PDF upload, validation, and storage. |
-| `app/routers/screening.py` | **PLANNED** (Phase 4) | Job description submission and triggering screening evaluations. |
+| [`app/routers/screening.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/routers/screening.py) | **COMPLETED** | `POST /api/v1/screening/evaluate` (`multipart/form-data`: PDF `resume` + JSON `job_spec` + optional `candidate_name`). Validates PDF, saves under UUID filename, runs ingestion → 4-node LangGraph with Langfuse callbacks → returns `ScreeningResult`. |
 | `app/routers/actions.py` | **PLANNED** (Phase 4) | Recruiter decision endpoints (`/approve`, `/reject`) to resume LangGraph HITL checkpoints. |
 | `app/core/resilience.py` | **PLANNED** (Phase 4) | Retry decorators using `tenacity` configured with exponential backoff and randomized full jitter. |
 
 ---
 
 ## 4. Current Standing & Working Notes
-* **Current State:** Core application factory, lifespan management, directory verification, exception integration, and system endpoints (`/`, `/health`) are active.
-* **Next Steps (Phase 4):**
-  * Modularize endpoints into `app/routers/`.
-  * Wire Langfuse callback handlers for automated session and trace tracking.
-  * Apply resilience decorators to all external Gemini API calls.
+* **Current State:** **Phase 1 API & Observability complete** (`app/main.py`, `app/core/observability.py`, `app/routers/screening.py` wired with Langfuse flush on shutdown).
+* **Next Steps (Phase 2):**
+  * Add `app/routers/candidates.py` (separate upload/list endpoints) and `app/routers/actions.py` (HITL `/approve`, `/reject` resume endpoints).
+  * Add `app/core/resilience.py` retry decorators with `tenacity` (exponential backoff + full jitter).
 
 ---
 

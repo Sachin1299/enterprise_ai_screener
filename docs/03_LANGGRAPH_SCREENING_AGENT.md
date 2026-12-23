@@ -40,19 +40,21 @@ flowchart TD
 | File | Status | Description |
 | :--- | :---: | :--- |
 | [`app/core/exceptions.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/core/exceptions.py) | **COMPLETED** | Includes `AgentRecursionLimitError` for tripping circuit breakers when recursion depth exceeds threshold. |
-| `app/models/agent_state.py` | **PLANNED** (Phase 3) | Typed Pydantic state definition tracking evidence, match scores, gaps, and approval status. |
-| `app/services/agent/tools.py` | **PLANNED** (Phase 3) | Distinct toolsets: Safe read tools vs. mutating communication tools. |
-| `app/services/agent/graph.py` | **PLANNED** (Phase 3) | `StateGraph` definition with checkpointer (`MemorySaver`), routing logic, and `interrupt_before`. |
+| [`app/services/llm/evaluator.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/services/llm/evaluator.py) | **COMPLETED** | Structured Gemini evidence extractors (`evaluate_skills`, `evaluate_experience`, `evaluate_domain`) with XML prompt-injection defense and zero score math. |
+| [`app/services/scoring.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/services/scoring.py) | **COMPLETED** | Pure Python deterministic weighted scorer (`calculate_skills_score`, `calculate_experience_score`, `calculate_domain_score`, `decide_action`, `compute_screening_result`). |
+| [`app/models/agent_state.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/models/agent_state.py) | **COMPLETED** | `ScreeningState(TypedDict, total=False)` holding serializable inputs, 3 distinct parallel node outputs, and final `ScreeningResult`. |
+| [`app/services/agent/graph.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/services/agent/graph.py) | **COMPLETED** | 4-node Phase 1 `StateGraph` (`START` → parallel `skills_node`, `experience_node`, `domain_node` → `score_node` → `END`) with `recursion_limit` & Langfuse `callbacks` hook. |
+| `app/services/agent/tools.py` | **PLANNED** (Phase 2 HITL) | Safe read tools vs. mutating communication tools (`draft_invite`, `draft_rejection`) with `interrupt_before` approval gates. |
 
 ---
 
 ## 4. Current Standing & Working Notes
-* **Current State:** Architecture and exception contracts established.
-* **Next Steps (Phase 3):**
-  * Define `AgentState` schema using Pydantic and TypedDict.
-  * Implement safe tools (`benchmark_salary`, `taxonomy_check`).
-  * Implement mutating tools (`draft_invite`, `draft_rejection`).
-  * Assemble `StateGraph` with interrupt hooks for Human-in-the-Loop sign-off.
+* **Current State:** **Phase 1 Screening Workflow is complete** (`evaluator.py`, `scoring.py`, `agent_state.py`, `graph.py`).
+* **Design Decision (Option A vs Option B):** Chosen **Option A** (3 separate LangGraph evaluation nodes with independent faceted retrieval + 3 focused LLM calls) for clear multi-node LangGraph showcase and per-node Langfuse debugging. In cost/rate-limit-constrained production systems, **Option B** (3 targeted retrievals → deduplicate → 1 combined LLM call) is noted as the practical optimization.
+* **Next Steps:**
+  * Step 5: Add Langfuse tracing hook (`app/core/observability.py`).
+  * Step 6: Wire FastAPI router (`app/routers/screening.py`) + automated tests.
+  * Phase 2 (later): Add HITL email drafting/approval tools (`interrupt_before` + `MemorySaver` / SQLite checkpointer).
 
 ---
 

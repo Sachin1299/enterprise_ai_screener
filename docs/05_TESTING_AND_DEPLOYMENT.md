@@ -34,8 +34,7 @@ flowchart LR
 | File | Status | Description |
 | :--- | :---: | :--- |
 | [`tests/test_health.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/tests/test_health.py) | **COMPLETED** | Integration tests for settings loading, rubric weight validation, and `/` + `/health` endpoints. |
-| `tests/test_rag.py` | **PLANNED** (Phase 5) | Mocked tests for hybrid retrieval, RRF fusion, and citation extraction. |
-| `tests/test_agent.py` | **PLANNED** (Phase 5) | Tests for LangGraph state transitions, recursion limits, and HITL interrupt points. |
+| [`tests/test_phase1.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/tests/test_phase1.py) | **COMPLETED** | Mocked unit & integration tests covering chunking, BM25 IDF=0 edge case, RRF fusion, reranker fallback, scoring strictness modes, 4-node LangGraph execution, and `POST /api/v1/screening/evaluate`. |
 | `Dockerfile` | **PLANNED** (Phase 5) | Multi-stage, non-root lightweight production Docker container. |
 | `docker-compose.yml` | **PLANNED** (Phase 5) | Single-command deployment orchestrating FastAPI and volume mounts. |
 | `.github/workflows/ci.yml` | **PLANNED** (Phase 5) | Automated test execution and container build pipeline. |
@@ -43,12 +42,11 @@ flowchart LR
 ---
 
 ## 4. Current Standing & Working Notes
-* **Current State:** Baseline test suite (`tests/test_health.py`) is passing with 100% success.
-* **Next Steps (Phase 5):**
-  * Expand unit tests for Phase 2 (RAG) and Phase 3 (Agent) modules.
-  * Build multi-stage Dockerfile using Python 3.12/3.13-slim.
+* **Current State:** Baseline health tests (`tests/test_health.py`) and full Phase 1 suite (`tests/test_phase1.py`) are implemented.
+* **Next Steps:**
+  * Build multi-stage `Dockerfile` using Python 3.13-slim.
   * Configure `docker-compose.yml` with persistent volume mounts for `./data`.
-  * Add GitHub Actions workflow for pull-request verification.
+  * Add GitHub Actions workflow (`.github/workflows/ci.yml`) for PR verification.
 
 ---
 

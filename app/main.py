@@ -9,6 +9,8 @@ from app import __version__
 from app.core.config import get_settings
 from app.core.logger import setup_logging, get_logger
 from app.core.exceptions import register_exception_handlers
+from app.core.observability import flush_langfuse
+from app.routers.screening import router as screening_router
 
 settings = get_settings()
 logger = get_logger("app.main")
@@ -40,6 +42,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     yield
 
     # 3. Graceful shutdown
+    flush_langfuse()
     logger.info(f"Shutting down {settings.app_name} gracefully.")
 
 
@@ -69,6 +72,9 @@ def create_app() -> FastAPI:
 
     # Standardized Exception Handlers
     register_exception_handlers(app)
+
+    # Feature Routers
+    app.include_router(screening_router)
 
     # Root / Info Endpoint
     @app.get("/", tags=["System"])
