@@ -53,6 +53,15 @@ class RecommendedAction(str, Enum):
     MANUAL_REVIEW = "manual_review"   # Borderline or ambiguous -> recruiter human review
 
 
+class ScoreBreakdown(BaseModel):
+    """
+    Transparent per-facet 0-100 scores used to compute `overall_match_score`.
+    """
+    skills_score: float = Field(..., ge=0.0, le=100.0)
+    experience_score: float = Field(..., ge=0.0, le=100.0)
+    domain_score: float = Field(..., ge=0.0, le=100.0)
+
+
 class ScreeningResult(BaseModel):
     """
     Complete audit-ready candidate screening assessment.
@@ -63,6 +72,15 @@ class ScreeningResult(BaseModel):
     job_id: str
     job_title: str
     overall_match_score: float = Field(..., ge=0.0, le=100.0, description="Composite score (0 to 100)")
+    score_breakdown: Optional[ScoreBreakdown] = Field(
+        default=None,
+        description="Per-facet weighted input scores (skills, experience, domain).",
+    )
+    detected_experience_years: Optional[float] = Field(
+        default=None,
+        ge=0.0,
+        description="Total relevant years of experience extracted from resume.",
+    )
     experience_match: bool = Field(..., description="Whether candidate satisfies minimum required YOE")
     skill_matches: List[SkillMatch] = Field(default_factory=list)
     missing_critical_skills: List[str] = Field(default_factory=list)

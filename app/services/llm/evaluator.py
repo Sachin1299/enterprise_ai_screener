@@ -1,3 +1,4 @@
+from datetime import date
 from typing import List, Optional, Type, TypeVar
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -161,18 +162,24 @@ def evaluate_experience(
     chunks: List[RetrievedChunk],
     job_spec: JobSpecification,
     llm: Optional[ChatGoogleGenerativeAI] = None,
+    current_date: Optional[date] = None,
 ) -> ExperienceEvaluation:
     """
     Extracts total relevant years of experience from the candidate's top chunks.
+    Always injects `current_date` so roles ending in 'Present' are calculated accurately.
     """
+    today_iso = (current_date or date.today()).isoformat()
     system_prompt = (
         "You are an objective technical recruiter extracting a candidate's total years of "
         "relevant professional experience from resume excerpts. "
+        f"Today's date is {today_iso}; use it when calculating durations ending in 'Present' or 'Current'. "
+        "Prefer explicit experience summaries or sum non-overlapping employment date ranges. "
         "If exact years cannot be determined, return null. Do NOT compute a pass/fail verdict. "
         + ANTI_INJECTION_RULE
     )
 
     user_prompt = (
+        f"Current Date: {today_iso}\n"
         f"Job Title: {job_spec.title}\n"
         f"Minimum required experience (for relevance context): {job_spec.min_experience_years} years\n\n"
         f"Candidate Resume Excerpts:\n{_format_chunks_xml(chunks)}"

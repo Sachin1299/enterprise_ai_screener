@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from app.core.config import get_settings
 from app.core.exceptions import InvalidJobSpecificationError, ResumeParsingError
 from app.core.logger import get_logger
-from app.core.observability import get_langfuse_callbacks
+from app.core.observability import get_langfuse_callbacks, log_screening_scores
 from app.models.candidate import ScreeningResult
 from app.models.job_spec import JobSpecification
 from app.services.agent.graph import run_screening
@@ -86,11 +86,18 @@ def evaluate_candidate(
         user_id="hr_portal",
         tags=["phase1", validated_job.strictness_level.value],
     )
-    return run_screening(
-        candidate_id=candidate_id,
-        candidate_name=candidate_name,
-        job_spec=validated_job,
-        callbacks=callbacks,
-        thread_id=candidate_id,
-    )
+    try:
+        result = run_screening(
+            candidate_id=candidate_id,
+            candidate_name=candidate_name,
+            job_spec=validated_job,
+            callbacks=callbacks,
+            thread_id=candidate_id,
+        )
+        log_screening_scores(callbacks, result)
+        return result
+    finally:
+        for cb in callbacks:
+            if hasattr(cb, "flush"):
+                cb.flush()
 

@@ -1,3 +1,4 @@
+from datetime import date
 import json
 import shutil
 import tempfile
@@ -172,6 +173,64 @@ def test_scoring_balanced_vs_strict_vs_lenient():
     assert res_len.recommended_action == RecommendedAction.INVITE
     assert res_bal.missing_critical_skills == ["AWS"]
     assert res_bal.overall_match_score == 73.34
+    assert res_bal.detected_experience_years == 3.5
+    assert res_bal.score_breakdown.skills_score == 66.67
+    assert res_bal.score_breakdown.experience_score == 100.0
+    assert res_bal.score_breakdown.domain_score == 50.0
+
+
+def test_experience_prompt_injects_current_date_and_deduplicates_substring_citations():
+    from app.services.llm.evaluator import evaluate_experience
+
+    captured_prompts = []
+
+    def _capture(msgs):
+        captured_prompts.append(" ".join(m.content for m in msgs))
+        return ExperienceEvaluation(total_experience_years=3.5, reasoning="ok")
+
+    fake_llm = SimpleNamespace(
+        with_structured_output=lambda _s: SimpleNamespace(invoke=_capture)
+    )
+    job = JobSpecification(title="Java Dev", min_experience_years=3.0, must_have_skills=["Java"])
+    chunks = [
+        RetrievedChunk(
+            chunk_id="c1",
+            text="12/2025 - Present",
+            metadata={"page_number": 1},
+            score=0.9,
+            source="reranked",
+        )
+    ]
+
+    evaluate_experience(chunks, job, llm=fake_llm, current_date=date(2026, 12, 24))
+    assert "2026-12-24" in captured_prompts[0]
+
+    # Verify shorter substring citation on the same page is absorbed by the longer quote
+    skills = SkillsEvaluation(
+        skill_matches=[
+            SkillMatch(
+                skill_name="Kafka",
+                status=SkillMatchStatus.FOUND,
+                citations=[
+                    PageCitation(page_number=1, exact_quote="Apache Kafka"),
+                    PageCitation(
+                        page_number=1,
+                        exact_quote="Languages & Backend: Java, Apache Kafka",
+                    ),
+                ],
+                reasoning="Found.",
+            )
+        ]
+    )
+    exp = ExperienceEvaluation(
+        total_experience_years=3.5,
+        reasoning="ok",
+        citations=[PageCitation(page_number=1, exact_quote="apache   kafka")],
+    )
+    domain = DomainEvaluation(status=SkillMatchStatus.FOUND, reasoning="ok")
+    res = compute_screening_result("u1", job, skills, exp, domain)
+    assert len(res.citations_summary) == 1
+    assert res.citations_summary[0].exact_quote == "Languages & Backend: Java, Apache Kafka"
 
 
 def test_langgraph_four_node_workflow():

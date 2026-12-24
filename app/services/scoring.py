@@ -4,6 +4,7 @@ from app.core.logger import get_logger
 from app.models.candidate import (
     PageCitation,
     RecommendedAction,
+    ScoreBreakdown,
     ScreeningResult,
     SkillMatch,
     SkillMatchStatus,
@@ -146,28 +147,50 @@ def decide_action(
     )
 
 
+def _normalize_quote(text: str) -> str:
+    """Collapses whitespace and lowercases text for duplicate/substring citation checks."""
+    return " ".join(text.lower().split())
+
+
 def _collect_unique_citations(
     skills_eval: SkillsEvaluation,
     exp_eval: ExperienceEvaluation,
     domain_eval: DomainEvaluation,
 ) -> List[PageCitation]:
-    """Deduplicates page citations across all 3 evaluation facets while preserving order."""
-    seen = set()
-    summary: List[PageCitation] = []
-
+    """
+    Deduplicates exact AND overlapping substring citations on the same page.
+    Example: if both 'Apache Kafka' and 'Languages & Backend: ..., Apache Kafka'
+    appear on Page 1, only the longer quote is kept in `citations_summary`.
+    """
     all_citations: List[PageCitation] = []
     for match in skills_eval.skill_matches:
         all_citations.extend(match.citations)
     all_citations.extend(exp_eval.citations)
     all_citations.extend(domain_eval.citations)
 
-    for citation in all_citations:
-        key = (citation.page_number, citation.exact_quote.strip())
-        if key not in seen:
-            seen.add(key)
-            summary.append(citation)
+    # Sort longest quotes first per page so shorter substrings get absorbed cleanly.
+    sorted_citations = sorted(
+        all_citations,
+        key=lambda c: len(_normalize_quote(c.exact_quote)),
+        reverse=True,
+    )
 
-    return summary
+    kept_normalized_by_page: dict[int, List[str]] = {}
+    kept: List[PageCitation] = []
+
+    for citation in sorted_citations:
+        norm = _normalize_quote(citation.exact_quote)
+        if not norm:
+            continue
+        existing_on_page = kept_normalized_by_page.setdefault(citation.page_number, [])
+        if any(norm in prev for prev in existing_on_page):
+            continue
+        existing_on_page.append(norm)
+        kept.append(citation)
+
+    # Present final audit list sorted by page number for easy reading.
+    kept.sort(key=lambda c: c.page_number)
+    return kept
 
 
 def compute_screening_result(
@@ -221,6 +244,12 @@ def compute_screening_result(
         job_id=job_spec.id,
         job_title=job_spec.title,
         overall_match_score=overall_score,
+        score_breakdown=ScoreBreakdown(
+            skills_score=skills_score,
+            experience_score=exp_score,
+            domain_score=domain_score,
+        ),
+        detected_experience_years=exp_eval.total_experience_years,
         experience_match=experience_match,
         skill_matches=skills_eval.skill_matches,
         missing_critical_skills=missing_critical,

@@ -40,7 +40,7 @@ flowchart LR
 | File | Status | Description |
 | :--- | :---: | :--- |
 | [`app/main.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/main.py) | **COMPLETED** | Application factory `create_app()`, `lifespan` manager, CORS middleware, `/` and `/health` endpoints. |
-| [`app/core/observability.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/core/observability.py) | **COMPLETED** | Graceful Langfuse v5 `CallbackHandler` factory (`get_langfuse_callbacks()`) + `flush_langfuse()` helper. Returns `[]` cleanly when keys aren't set. |
+| [`app/core/observability.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/core/observability.py) | **COMPLETED** | Thread-safe `LangfuseV2CallbackHandler` (Langfuse v2 REST client `langfuse==2.60.10` + LangChain 1.x), `log_screening_scores()` (`overall_match_score`, `skills_score`, `experience_score`, `domain_score`), and `flush_langfuse()`. Returns `[]` cleanly when keys aren't set. |
 | `app/routers/candidates.py` | **PLANNED** (Phase 4) | Resume PDF upload, validation, and storage. |
 | [`app/routers/screening.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/routers/screening.py) | **COMPLETED** | `POST /api/v1/screening/evaluate` (`multipart/form-data`: PDF `resume` + JSON `job_spec` + optional `candidate_name`). Validates PDF, saves under UUID filename, runs ingestion → 4-node LangGraph with Langfuse callbacks → returns `ScreeningResult`. |
 | `app/routers/actions.py` | **PLANNED** (Phase 4) | Recruiter decision endpoints (`/approve`, `/reject`) to resume LangGraph HITL checkpoints. |

@@ -27,8 +27,8 @@ class Settings(BaseSettings):
 
     # Google Gemini LLM & Embedding Settings
     gemini_api_key: str = Field(default="", description="Google Gemini API Key")
-    gemini_model: str = "gemini-2.5-flash"
-    embedding_model: str = "models/text-embedding-004"
+    gemini_model: str = "gemini-3.5-flash-lite"
+    embedding_model: str = "models/gemini-embedding-001"
 
     # Storage & Persistence
     chroma_persist_directory: str = "./data/chroma_db"

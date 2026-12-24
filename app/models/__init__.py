@@ -14,6 +14,7 @@ from app.models.candidate import (
     SkillMatch,
     CandidateMetadata,
     RecommendedAction,
+    ScoreBreakdown,
     ScreeningResult,
 )
 
@@ -28,6 +29,7 @@ __all__ = [
     "SkillMatch",
     "CandidateMetadata",
     "RecommendedAction",
+    "ScoreBreakdown",
     "ScreeningResult",
 ]
 

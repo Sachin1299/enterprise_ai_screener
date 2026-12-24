@@ -43,7 +43,7 @@ flowchart TD
 | File | Status | Description |
 | :--- | :---: | :--- |
 | [`app/models/job_spec.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/models/job_spec.py) | **COMPLETED** | `JobSpecification`, `RubricWeights` (with sum=1.0 validator), `StrictnessLevel`, and `JobIngestRequest`. |
-| [`app/models/candidate.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/models/candidate.py) | **COMPLETED** | `PageCitation`, `SkillMatch`, `CandidateMetadata`, and `ScreeningResult`. |
+| [`app/models/candidate.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/models/candidate.py) | **COMPLETED** | `PageCitation`, `SkillMatch`, `CandidateMetadata`, `ScoreBreakdown`, and `ScreeningResult` (including `detected_experience_years`). |
 | [`app/services/rag/ingestion.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/services/rag/ingestion.py) | **COMPLETED** | Page-aware PyPDF extraction (`1-indexed`), overlapping chunking with `candidate_id` + `page_number` metadata, Gemini embeddings, and ChromaDB `upsert()`. |
 | [`app/services/rag/retrievers.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/services/rag/retrievers.py) | **COMPLETED** | `RetrievedChunk` shared model, `tokenize()`, `dense_search()` (ChromaDB cosine similarity filtered by `candidate_id`), and `sparse_bm25_search()` (in-memory `BM25Okapi` reusing ChromaDB raw texts). |
 | [`app/services/rag/hybrid.py`](file:///c:/Users/DELL/Desktop/Programs/Python/enterprise_ai_screener/app/services/rag/hybrid.py) | **COMPLETED** | Pure-Python `reciprocal_rank_fusion()` ($k=60$) and `hybrid_search()` orchestrating Dense + BM25 retrievers for a single `candidate_id`. |
